@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='00af55b6f0';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='d2f544891a';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Оля"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17111F">
@@ -2773,6 +2773,9 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
       + `<div class="wkstats"><div><b>${l.min}</b><span>минут</span></div><div><b>${sets}</b><span>подходов</span></div><div><b>${dp === null ? cnt + '/' + plan : (dp >= 0 ? '+' : '') + dp + '%'}</b><span>${dp === null ? 'на неделе' : 'к прошлому разу'}</span></div></div>`
       + `<div class="block">${l.pr.length ? `<p>🏆 <b>Рекорд:</b> ${l.pr.map(esc).join(', ')}</p>` : ''}${dp !== null ? `<p class="note">${cnt} из ${plan} тренировок на этой неделе</p>` : ''}${l.tips.length ? `<span class="eyebrow">В следующий раз</span>${l.tips.map(t => `<p style="margin:2px 0">• ${esc(t)}</p>`).join('')}` : ''}`
       + `<p style="margin:12px 0 6px"><b>Как ощущения?</b></p><div class="fpills">${[[1, '😌 Легко'], [2, '🙂 Нормально'], [3, '😮‍💨 Тяжело']].map(([v, t]) => `<button class="fpill${l.feel === v ? ' on' : ''}" data-wk-feel="${s.id}:${v}">${t}</button>`).join('')}</div><p class="note">Учту в следующий раз: тяжело — держим вес.</p>`
+      + (() => { const M = WK.log.filter(x => x.mood).map(x => x.mood), av = M.length ? (M.reduce((a, b) => a + b, 0) / M.length) : 0;
+          return `<p style="margin:14px 0 6px"><b>Настроение после тренировки</b></p><div class="fpills">${['😣', '😕', '😐', '🙂', '😄'].map((m, i) => `<button class="fpill${l.mood === i + 1 ? ' on' : ''}" data-wk-mood="${s.id}:${i + 1}" aria-label="настроение ${i + 1} из 5">${m}</button>`).join('')}</div>`
+            + (M.length >= 3 ? `<p class="note">После тренировок настроение в среднем ${fx(Math.round(av * 10) / 10)} из 5 — это ${av >= 3.5 ? 'видно: движение тебе помогает' : 'нормально, ищем «свою» нагрузку'}.</p>` : '<p class="note">Через 3 тренировки покажу, как они влияют на твоё настроение.</p>'); })()
       + `<button class="btn gold" data-pf-close="${s.id}">Готово</button></div>`; };
   let wkClockT = null;
   const wkEl = c => ((c.pausedAt || Date.now()) - c.start - (c.pausedMs || 0));
@@ -3920,12 +3923,15 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
 
   /* Цель недели (гибкая серия, как у Duolingo): N дней с любым полезным делом — без наказания за пропуск */
   const wkKeyOf = (t = new Date()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toISOString().slice(0, 10); };
-  const weekGoal = () => { if (!GM) return ''; const goal = GM.week_goal || 4, wk = wkKeyOf(), A = st.actDays || {}, today = new Date(), days = [];
+  const weekGoal = () => { if (!GM) return ''; let goal = GM.week_goal || 4;  const wk = wkKeyOf(), A = st.actDays || {}, today = new Date(), days = [];
     for (let i = 0; i < 7; i++){ const d = new Date(wk); d.setDate(d.getDate() + i); const k = d.toISOString().slice(0, 10); days.push({k, on: !!A[k], td: k === dayKey(), n: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][i]}); }
+    const SK = st.sick || {}, sick = days.filter(x => SK[x.k]).length, goal0 = goal; goal = Math.max(1, goal - sick);  // 30.11 (Gentler Streak): болею или в дороге — цель недели мягче
     const n = days.filter(x => x.on).length, left = 7 - ((today.getDay() + 6) % 7) - (A[dayKey()] ? 1 : 0);
     if (n >= goal && !(st.wgDone ||= {})[wk]){ st.wgDone[wk] = 1; save(); const pt = earn('week_goal'); if (pt) setTimeout(() => ptsFly('+' + pt, 'Цель недели выполнена!'), 900); }
     const msg = n >= goal ? 'Цель недели выполнена — ты держишь ритм 🔥' : n + left >= goal ? `Ещё ${goal - n} ${goal - n === 1 ? 'день' : 'дня'} — и неделя твоя. Любое полезное дело засчитывается.` : 'Неделя не потеряна: каждый день с делом — уже в копилку. Начни с самого лёгкого.';
-    return `<div class="block"><div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">Цель недели · ${Math.min(n, goal)} из ${goal} дней</span></div><div class="wgd">${days.map(x => `<span class="${x.on ? 'on' : ''}${x.td ? ' td' : ''}"><i></i>${x.n}</span>`).join('')}</div><p class="note" style="margin:4px 0 0">${msg}</p></div>`; };
+    return `<div class="block"><div class="row" style="justify-content:space-between;align-items:center"><span class="eyebrow">Цель недели · ${Math.min(n, goal)} из ${goal} дней</span></div><div class="wgd">${days.map(x => `<span class="${x.on ? 'on' : ''}${x.td ? ' td' : ''}${SK[x.k] ? ' sick' : ''}"><i></i>${x.n}</span>`).join('')}</div><p class="note" style="margin:4px 0 0">${msg}${sick ? ` Цель снижена с ${goal0} до ${goal}: ${sick === 1 ? 'день' : 'дня'} на восстановление.` : ''}</p><button class="lnk lnkrow" data-wg-sick="1">${SK[dayKey()] ? '✓ Сегодня восстанавливаюсь — отменить' : 'Болею или в дороге сегодня — серия не прервётся'}</button></div>`; };
+  document.head.insertAdjacentHTML('beforeend', '<style>.wgd span.sick i{background:repeating-linear-gradient(45deg,rgba(127,127,127,.35) 0 3px,transparent 3px 6px)!important}</style>');
+  document.addEventListener('click', e => { if (!e.target.closest('[data-wg-sick]')) return; const k = dayKey(); (st.sick ||= {}); if (st.sick[k]) delete st.sick[k]; else st.sick[k] = 1; save(); EV.add('wg_sick', st.sick[k] ? 'on' : 'off'); toast(st.sick[k] ? 'Отдыхай — цель недели стала мягче 🤍' : 'Отметку убрала'); rerender(cur0()); });
   const _home2 = R.home; R.home = function(s){ let h = _home2.call(R, s); const wg = weekGoal(); if (!wg) return h; const i = h.indexOf('<div class="block gamec'); if (i < 0) return h + wg; const j = h.indexOf('<div class="block', i + 10); return j > 0 ? h.slice(0, j) + wg + h.slice(j) : h + wg; };
   /* ===== Деньги из трафика (29.11, 20_Платформа/34): центр оповещений, приглашение подруги с лестницей наград ===== */
   document.head.insertAdjacentHTML('beforeend', `<style>
@@ -4220,7 +4226,7 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
   /* 19.11: тело, вода, тренировки, напоминания — свой обработчик */
   document.addEventListener('input', e => { const t = e.target.closest('[data-wk-in]'); if (!t || !WK.cur) return; const [i, j, k] = t.dataset.wkIn.split(':'); const z = WK.cur.ex[+i]?.sets[+j]; if (z){ z[k] = t.value.replace(',', '.').slice(0, 6); wsave(); } });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-bd-set],[data-bd-calc],[data-bd-edit],[data-bd-en],[data-bd-log],[data-bd-water],[data-bd-remind],[data-wk-start],[data-wk-ok],[data-wk-addset],[data-wk-addex],[data-wk-finish],[data-wk-cancel],[data-wk-q],[data-wk-lim],[data-wk-rec],[data-wk-choose],[data-wk-day],[data-wk-view],[data-wk-open],[data-wk-how],[data-wk-feel]'); if (!t) return;
+    const t = e.target.closest('[data-bd-set],[data-bd-calc],[data-bd-edit],[data-bd-en],[data-bd-log],[data-bd-water],[data-bd-remind],[data-wk-start],[data-wk-ok],[data-wk-addset],[data-wk-addex],[data-wk-finish],[data-wk-cancel],[data-wk-q],[data-wk-lim],[data-wk-rec],[data-wk-choose],[data-wk-day],[data-wk-view],[data-wk-open],[data-wk-how],[data-wk-feel],[data-wk-mood]'); if (!t) return;
     const d = t.dataset; e.preventDefault(); e.stopPropagation(); const cur = () => document.querySelector('.view:not([hidden])')?.id?.replace(/^pf_/, '');
     const num = (id, lo, hi) => { const v = parseFloat(String($(id)?.value || '').replace(',', '.')); return v >= lo && v <= hi ? r1(v) : null; };
     if (d.bdSet){ const [k, v] = d.bdSet.split(':'); BD.p.age = num('bdAge', 18, 100) ?? BD.p.age; BD.p.h = num('bdH', 120, 230) ?? BD.p.h; BD.p.w = num('bdW', 30, 300) ?? BD.p.w; BD.p[k] = k === 'act' ? +v : v; bsave(); return rerender(cur()); }
@@ -4248,6 +4254,7 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
     if (d.wkView){ const [id, v] = d.wkView.split(':'); if (v === 'main') delete ui[id]; else ui[id] = v; return rerender(id); }
     if (d.wkOpen){ const [id, i] = d.wkOpen.split(':'); ui[id + ':open'] = +i; delete ui[id + ':how']; return rerender(id); }
     if (d.wkHow){ const [id, i] = d.wkHow.split(':'); ui[id + ':how'] = ui[id + ':how'] === +i ? -1 : +i; return rerender(id); }
+    if (d.wkMood){ const [id, v] = d.wkMood.split(':'), l = WK.log[WK.log.length - 1]; if (l){ l.mood = +v; wsave(); EV.add('wk_mood', v); } return rerender(id); }
     if (d.wkFeel){ const [id, v] = d.wkFeel.split(':'), l = WK.log[WK.log.length - 1]; if (l){ l.feel = +v; wsave(); EV.add('wk_feel', v); } return rerender(id); }
     if (d.wkStart){ const [id, pid] = d.wkStart.split(':'), s = byId[id], pg = wkAll(s).concat(s.programs || []).find(x => x.id === pid);
       const day = pg ? wkNextDay(pg) : {title: 'Своя тренировка', ex: ((WK.mods || {})['own:Своя тренировка'] || []).map(n => wkLib(s).find(x => x.n === n) || {n, sets: 3, reps: '10–12', rest: 90})};
@@ -4257,6 +4264,8 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
     if (d.wkOk){ const [id, i, j] = d.wkOk.split(':'), x = WK.cur?.ex[+i], z = x?.sets[+j]; if (!z) return; const tg = wkTarget(x);
       if (!z.ok && !z.r) z.r = tg.r || ''; if (!z.ok && !z.w && tg.w && wkKind(x) === 'w') z.w = tg.w;
       z.ok = !z.ok; wsave();
+      if (z.ok){ const bw = wkBest(x.n), bR = Math.max(0, ...WK.log.flatMap(l => l.ex.filter(q => q.n === x.n).flatMap(q => q.sets.map(y => +y.r || 0))));  // 30.11 (Strong): рекорд — прямо на ✓
+        if (WK.log.some(l => l.ex.some(q => q.n === x.n)) && ((+z.w || 0) > bw && bw > 0 || !(+z.w) && !bw && (+z.r || 0) > bR && bR > 0) && !x.prShown){ x.prShown = 1; wsave(); try { TG?.HapticFeedback?.notificationOccurred('success'); } catch {} setTimeout(() => ptsFly('🏆', 'Рекорд: ' + x.n + (+z.w ? ' · ' + fx(+z.w) + ' кг' : ' · ' + z.r + ' повт.')), 250); EV.add('wk_pr_live', x.n); } }
       if (z.ok){ const last = x.sets.every(y => y.ok), nx = WK.cur.ex[+i + 1], inSS = x.ss && nx && nx.ss === x.ss;
         if (!inSS) startRest(x.rest); else ui[id + ':open'] = +i + 1;
         if (last && !inSS){ const nxt = WK.cur.ex.findIndex(y => y.sets.some(q => !q.ok)); if (nxt >= 0) ui[id + ':open'] = nxt; }
