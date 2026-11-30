@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='bbb7b0bcf1';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='a85ac0bb40';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Оля"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17111F">
@@ -579,7 +579,8 @@ const reduce = n => { while (n > 22) n -= 22; return n; };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const now = new Date(), today = dayKey(now);
 /* приложение открыто через полночь — начинаем новый день */
-document.addEventListener('visibilitychange', () => { if (!document.hidden && dayKey() !== today) location.reload(); });
+/* 30.11: новый день — перезагрузка только если приложение было скрыто больше 20 минут (не выкидываем из тренировки) */
+let hidAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden){ hidAt = Date.now(); return; } if (dayKey() !== today && hidAt && Date.now() - hidAt > 20 * 60e3) location.reload(); });
 /* личный код приглашения приходит от бота в ссылке кнопки (?r=код) — храним только в телефоне */
 { const rc = new URLSearchParams(location.search).get('r'); if (rc && /^[a-z0-9]{4,12}$/.test(rc)) try { localStorage.setItem('demoolya-ref', JSON.stringify(rc)); } catch {} }
 const GIFT_TEXT = 'Мне каждое утро приходит карта и один маленький шаг — и Оля помогает сделать то, что я неделями откладывала. Дарю тебе твою карту по дню рождения ✦ Бесплатно, без подписок:';
@@ -595,14 +596,16 @@ const SYNC = { t: 0, busy: false,
   async push(keep){ const a = this.auth(); if (!a || !navigator.onLine) return; const at = Date.now();
     try { const r = await fetch(SAPI + '/sync/push', {method: 'POST', keepalive: !!keep, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...a, state: this.snap(), at})}); const j = await r.json(); if (j.ok) localStorage.setItem('demoolya-sync-at', String(at)); } catch {} },
   async pull(){ const a = this.auth(); if (!a || !navigator.onLine) return false;
-    try { const r = await fetch(SAPI + '/sync/pull', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(a)}); const j = await r.json();
+    try { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 4000); const r = await fetch(SAPI + '/sync/pull', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(a), signal: ac.signal}); const j = await r.json(); clearTimeout(to);
       const mine = +localStorage.getItem('demoolya-sync-at') || 0;
       if (j.state && j.at > mine){ const changed = Object.entries(j.state).filter(([k, v]) => localStorage.getItem(k) !== v); changed.forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch {} }); localStorage.setItem('demoolya-sync-at', String(j.at)); return changed.length > 0; }
       if (!j.state || j.at < mine) this.push(); } catch {} return false; } };
 /* сверка с сервером до показа: заставка закрывает это время, перезагрузка — только если на сервере правда новое */
 /* «сердцебиение» при входе: Оля проснулась */
 try { const H = window.Telegram?.WebApp?.HapticFeedback; if (H){ [[250, 'heavy'], [380, 'rigid'], [900, 'heavy'], [1030, 'rigid'], [1500, 'medium'], [1600, 'light']].forEach(([ms, k]) => setTimeout(() => { try { H.impactOccurred(k); } catch {} }, ms)); setTimeout(() => H.notificationOccurred('success'), 1950); } else if (navigator.vibrate) navigator.vibrate([55, 90, 70, 380, 55, 90, 70, 300, 30]); } catch {}
-window.SYNC_READY = (async () => { if (sessionStorage.getItem('demoolya-pulled')) return; sessionStorage.setItem('demoolya-pulled', '1'); if (await SYNC.pull()) location.reload(); })();
+/* 30.11: если человек уже начал нажимать — не перезагружаем посреди дела (новое применится при следующем входе) */
+let touched = false; addEventListener('pointerdown', () => { touched = true; }, {once: true, capture: true});
+window.SYNC_READY = (async () => { if (sessionStorage.getItem('demoolya-pulled')) return; sessionStorage.setItem('demoolya-pulled', '1'); if (await SYNC.pull() && !touched) location.reload(); })();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ SYNC.push(true); EV.flush(true); } });
 /* ===== Аналитика (с её согласия при старте): что открывает и нажимает, сколько времени — без текстов ===== */
 const EV = { q: [], t0: Date.now(),
@@ -2529,7 +2532,8 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
   const loadGate = async fresh => { if (!GATE) return; const a = SYNC.auth(); if (!a) return;
     try { GST = await (await fetch(SAPI + '/gate', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...a, fresh: fresh ? 1 : 0})})).json();
       if (GST.state === 'trial' && !st.trialSeen){ st.trialSeen = 1; save(); EV.add('trial_start', ''); }
-      const v = document.querySelector('.view:not([hidden])'); if (v && v.id.startsWith('pf_')) render(v.id); } catch {} };
+      const sig = JSON.stringify(GST); if (sig === loadGate.sig) return; loadGate.sig = sig;
+      const v = document.querySelector('.view:not([hidden])'); if (v && v.id.startsWith('pf_')) rerender(v.id.slice(3)); } catch {} };
   const gateScreen = s => { const sub = GST.state === 'need_sub', days = GATE.trial_days;
     const pp = (GATE.paid_products || []).filter(p => PRODS[p]), o = pp.length && offerOf(pp[0]);
     return head(s) + (sub
@@ -2540,7 +2544,8 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
   const locked = s => !promoFull() && (gateLocked(s) || (PAY.enabled && PAID_SEC[s.id] && !OPEN.has(s.id) && !inTrial(s) && !((st.unlockSec || {})[s.id] > Date.now())));  // 19.11: открыто наградой на N дней  // 19.11: пробные дни функции
   const loadPay = async () => { if (!PAY.enabled) return; const a = SYNC.auth(); if (!a) return;
     try { const j = await (await fetch(SAPI + '/pay/status', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(a)})).json();
-      OPEN = new Set(j.open || []); PAYST = j.products || {}; const v = document.querySelector('.view:not([hidden])'); if (v && v.id.startsWith('pf_')) render(v.id); } catch {} };
+      const sig = JSON.stringify([j.open, j.products]); if (sig === loadPay.sig) return; loadPay.sig = sig;
+      OPEN = new Set(j.open || []); PAYST = j.products || {}; const v = document.querySelector('.view:not([hidden])'); if (v && v.id.startsWith('pf_')) rerender(v.id.slice(3)); } catch {} };  // 30.11: только если изменилось, с сохранением места
   /* 19.11: «Что дальше?» сразу после гайда (практика или статья): следующий шаг в воронке эксперта — программа, бесплатный урок, вопрос.
      Кнопки ведут в разделы (data-go); купленные продукты не предлагаем. Платные разделы (клуб, программа) — не показываем после них самих. */
   const afterBlock = (sid, i) => { const A = PF_NAV.after; if (!A || (byId[sid] && byId[sid].paid_section)) return '';
@@ -2926,7 +2931,7 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
   const sheet = html => { let el = $('pfSheet'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div id="pfSheet" class="psheet" hidden><div class="psb"></div><div class="psc"><div class="pstop"><button class="back-link" data-sheet-x>‹ Назад</button><i class="psh"></i><button class="psx" data-sheet-x aria-label="Закрыть">×</button></div><div class="psi"></div></div></div>'); el = $('pfSheet');
       const c = el.querySelector('.psc');
       const close = () => { el.classList.remove('on'); c.style.transform = ''; setTimeout(() => el.hidden = true, 250);
-        try { const v = document.querySelector('.view:not([hidden])'); if (TOP.includes(v?.id)) TG?.BackButton?.hide(); } catch {} };
+        try { const v = document.querySelector('.view:not([hidden])'); if (v?.id === HOME) TG?.BackButton?.hide(); } catch {} };
       window.pfSheetClose = close; el.querySelector('.psb').onclick = close;
       el.addEventListener('click', e => { if (e.target.closest('[data-sheet-x]')) close(); });  // 20.11: любая кнопка закрытия — и в шапке, и внутри содержимого («Понятно»)
       /* 20.11: шторку можно смахнуть вниз (как в Telegram), верх с «Назад» и × закреплён и не уезжает при прокрутке */
@@ -2939,7 +2944,10 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
   /* системная «Назад» Telegram сначала закрывает шторку/знакомство с приложением, потом уже ведёт назад по экранам */
   try { const gb0 = goBack; goBack = function(){ const sh = $('pfSheet'); if (sh && !sh.hidden){ window.pfSheetClose?.(); return; }
     const rn = $('pfRun'); if (rn && !rn.hidden){ rn.querySelector('[data-run="close"]')?.click(); return; }
-    const tr = $('pfTour'); if (tr && !tr.hidden){ tr.querySelector('[data-pt="close"]')?.click(); return; } return gb0.apply(this, arguments); }; } catch {}
+    const tr = $('pfTour'); if (tr && !tr.hidden){ tr.querySelector('[data-pt="close"]')?.click(); return; }
+    /* 30.11 (Максим: «нет кнопки назад»): сначала шаг назад внутри раздела, потом — на прошлый экран, в конце — на главную */
+    const vv = document.querySelector('.view:not([hidden])')?.id || ''; if (vv.startsWith('pf_')){ const id = cur0(), sx = byId[id]; if (sx && subOf(sx)){ popSub(sx); rerender(id); syncBack(); return; } if (vv === HOME) return; return showView(HIST.pop() || HOME, true); }
+    return gb0.apply(this, arguments); }; } catch {}
   /* 20.11: вес и повторы — колёсико в шторке вместо клавиатуры (клавиатура закрывала экран и страница «улетала») */
   const wkNum = key => { const [sid, i, j, k] = key.split(':'), x = WK.cur?.ex[+i]; if (!x) return; const z = x.sets[+j];
     const b = document.querySelector(`[data-wk-pick="${key}"]`), def = parseFloat(String(b?.dataset.def || '').split(/[-–]/).pop()) || 0;
@@ -3992,9 +4000,12 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
   document.head.insertAdjacentHTML('beforeend', `<style>.ongold,.ongold *{color:var(--on-gold,#1B1B1B)!important;stroke:currentColor}
     .top:has(#backTop:not([hidden])) .brand :is(.bwrap,.bt,.bs){display:none!important}</style>`);
   const GOLDC = (() => { try { const d = document.createElement('i'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#fff'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; } catch { return ''; } })();
-  let gfq = 0; const goldFix = () => { gfq = 0; if (!GOLDC) return; document.querySelectorAll('.view:not([hidden]) *:not(.ongold),#pfSheet *:not(.ongold),.tabs *:not(.ongold),#toast').forEach(el => {
-      if (getComputedStyle(el).backgroundColor === GOLDC && el.textContent.trim()) el.classList.add('ongold'); }); };
-  new MutationObserver(() => { if (!gfq) gfq = requestAnimationFrame(goldFix); }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-current']});
+  /* лёгкая версия: проверяем только то, что появилось или сменило класс, не чаще раза в 300 мс (таймер отдыха не грузит телефон) */
+  const gfSet = new Set(); let gfq = 0;
+  const gfOne = el => { if (el.nodeType !== 1 || el.closest('#pfRest,.wkbar .wkt')) return; [el, ...el.querySelectorAll('*')].forEach(x => { const on = getComputedStyle(x).backgroundColor === GOLDC && x.textContent.trim(); x.classList.toggle('ongold', !!on); }); };
+  const goldFix = () => { gfq = 0; if (!GOLDC) return gfSet.clear(); gfSet.forEach(gfOne); gfSet.clear(); };
+  new MutationObserver(ms => { for (const m of ms){ if (m.type === 'childList') m.addedNodes.forEach(n => n.nodeType === 1 && gfSet.add(n)); else if (m.target.nodeType === 1 && !m.target.classList.contains('ongold') || m.attributeName !== 'class') gfSet.add(m.target); }
+    if (gfSet.size && !gfq) gfq = setTimeout(goldFix, 300); }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-current']});
   /* 30.11 замер голосом: «вес 66,4 талия 75 бёдра 98 жир 31» → поля замера */
   const BZV = [['w', /вес\D{0,6}(\d+[.,]?\d*)/], ['waist', /тали\S*\D{0,6}(\d+[.,]?\d*)/], ['hips', /б[её]дра\D{0,6}(\d+[.,]?\d*)/], ['chest', /груд\S*\D{0,6}(\d+[.,]?\d*)/], ['arm', /рук\S*\D{0,6}(\d+[.,]?\d*)/], ['thigh', /бедр[оае]\D{0,6}(\d+[.,]?\d*)/], ['fat', /жир\S*\D{0,6}(\d+[.,]?\d*)/], ['muscle', /мышц\S*\D{0,6}(\d+[.,]?\d*)/], ['water', /вод\S*\D{0,6}(\d+[.,]?\d*)/]];
   document.addEventListener('click', e => { const t = e.target.closest('[data-bz-voice]'); if (!t) return; const tx = String($('bzVoice')?.value || '').toLowerCase().replace(/ё/g, 'е'); const got = [];
@@ -4054,8 +4065,8 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
     document.body.classList.toggle('ftue', id === 'pf_start');
     render(id);
     const top = TOP.includes(id); document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.view === id));
-    { const bb = $('backTop'), br = $('brand'); if (bb && br){ bb.hidden = top; br.hidden = !top; } }
-    try { if (top) HIST.length = 0; TG?.BackButton && (top ? TG.BackButton.hide() : TG.BackButton.show()); } catch {}
+    { const bb = $('backTop'), br = $('brand'); if (bb && br){ bb.hidden = id === HOME; br.hidden = id !== HOME; } }
+    try { if (id === HOME) HIST.length = 0; TG?.BackButton && (id === HOME ? TG.BackButton.hide() : TG.BackButton.show()); } catch {}
     EV.add('view', id); window.scrollTo(0, 0); setTimeout(() => { syncBack(); spy(); tabInd(); ptChip(); }, 30);
   };
   /* 20.11: тот же экран (заголовок не сменился) — прокрутка остаётся на месте; новый экран — наверх. Раньше любое нажатие «подкидывало» страницу вверх */
@@ -4289,8 +4300,8 @@ document.head.insertAdjacentHTML('beforeend', "<style>[hidden]{display:none!impo
     delete ui[id]; };
   const syncBack = () => { const id = cur0(), s = byId[id]; if (!s) return; const top = TOP.includes('pf_' + id), sub = subOf(s), bb = $('backTop'), br = $('brand');
     const live = s.type === 'workout' && WK.cur && !ui[id + ':min']; document.body.classList.toggle('wk-live', !!live);
-    if (top && bb && br){ bb.hidden = !sub || live; br.hidden = sub && !live; } };
-  document.addEventListener('click', e => { if (!e.target.closest('#backTop')) return; const id = cur0(), s = byId[id]; if (s && TOP.includes('pf_' + id) && subOf(s)){ e.stopImmediatePropagation(); e.preventDefault(); popSub(s); rerender(id); } }, true);
+    if (bb && br){ const home = 'pf_' + id === HOME; bb.hidden = live || (home && !sub); br.hidden = !bb.hidden; try { bb.hidden ? TG?.BackButton?.hide() : TG?.BackButton?.show(); } catch {} } };
+  document.addEventListener('click', e => { if (!e.target.closest('#backTop')) return; const v = document.querySelector('.view:not([hidden])')?.id || ''; if (!v.startsWith('pf_')) return; e.stopImmediatePropagation(); e.preventDefault(); goBack(); }, true);
   document.addEventListener('click', e => { const t = e.target.closest('[data-pf-copy]'); if (!t) return; e.preventDefault(); e.stopPropagation(); try { navigator.clipboard.writeText(t.dataset.pfCopy); } catch {} EV.add('promo_copy', t.dataset.pfCopy); toast('Промокод скопирован'); }, true);
 })();
 $('hisSign').innerHTML = AR.zodiac.map(z => `<option>${z.name}</option>`).join('');
