@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='1d9a9efa22';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='5d386b6fff';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Оля"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17111F">
@@ -905,7 +905,7 @@ const GIFT_TEXT = 'Мне каждое утро приходит карта и �
 let FIRST_RUN = false; try { FIRST_RUN = !localStorage.getItem('demoolya-game'); } catch {}
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} SYNC.dirty(k); } };
 /* ===== Синхронизация Telegram ↔ приложение на телефоне (07.11): всё её — на нашем сервере в РФ, вход в приложении кодом ===== */
-const SAPI = 'https://asya-app.github.io/Ays/demo-olya/api', TGW = window.Telegram?.WebApp;
+const SAPI = 'https://asya-app.ru/pf/demo-olya/core', TGW = window.Telegram?.WebApp;
 const START_S = (() => { try { const sp = window.Telegram?.WebApp?.initDataUnsafe?.start_param || '', s = new URLSearchParams(location.search).get('s') || (/^go_/.test(sp) ? '' : sp); if (s) sessionStorage.setItem('demoolya-s', s); return s || sessionStorage.getItem('demoolya-s') || ''; } catch { return ''; } })();
 const SYNC = { t: 0, busy: false,
   auth(){ if (TGW?.initData) return {initData: TGW.initData}; const tk = localStorage.getItem('demoolya-token'); return tk ? {token: tk} : null; },
@@ -1858,7 +1858,7 @@ function renderChat(){
 }
 /* ИИ Оли (GigaChat на нашем сервере в РФ): разбор карты и разговор прямо в приложении. Только внутри Telegram (подпись), без интернета — прячется.
    Переписка живёт только в памяти этой страницы и не сохраняется. */
-const API = 'https://asya-app.github.io/Ays/demo-olya/api', aiOn = () => !!SYNC.auth() && navigator.onLine;
+const API = 'https://asya-app.ru/pf/demo-olya/core', aiOn = () => !!SYNC.auth() && navigator.onLine;
 /* Согласие перед первым ответом ИИ (вето юриста и trust-safety 07.11): Сбер назван прямо */
 function aiConsent(){ if (G.st.aiOk || G.st.consent) return Promise.resolve(true);  /* GigaChat — в общем согласии при старте */
   return new Promise(res => { const o = document.createElement('div'); o.className = 'coach on';
