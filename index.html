@@ -795,7 +795,7 @@ document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click'
   if (!three.length) shuffle();
   picking = true;
   const n = three[+b.dataset.pick]; buzz('medium');
-  store.set('asya-day', {date: today, n});
+  store.set('asya-day', {date: today, n}); EV.add('card', n);
   store.set('asya-recent', [n, ...(store.get('asya-recent') || [])].slice(0, 7));
   const first = !G.st.days.includes(today), last = G.st.days[G.st.days.length - 1], back = first && last && (Date.parse(today) - Date.parse(last)) / 864e5 >= 2;
   if (first){ G.st.days.push(today); G.save(); const lg = store.get('asya-log') || {cards: [], steps: []}; lg.cards.push([today, n]); store.set('asya-log', lg); G.st.cards = [...new Set([...(G.st.cards || []), n])]; G.st.lastCard = n; if (last && (Date.parse(today) - Date.parse(last)) / 864e5 >= 7) G.st.backN = (G.st.backN || 0) + 1; if (!G.st.firstDay) G.st.firstDay = today; G.save(); }  // день записан, даже если закроет во время анимации
@@ -1546,13 +1546,14 @@ const aiTxt = t => { const lines = String(t || '').replace(/\r/g, '').replace(/^
     const items = p.split('\n'); if (items.length > 1 && items.every(x => /^\s*(?:[-•–]|\d+[.)])\s+/.test(x))){ out += '<ul class="ailist">' + items.map(x => '<li>' + f(x.replace(/^\s*(?:[-•–]|\d+[.)])\s+/, '')) + '</li>').join('') + '</ul>'; continue; }
     out += '<span class="aip">' + f(p) + '</span>'; }
   return out; };
+const aiStepBtn = () => G.st.stepDay === today ? '<p class="note" style="margin:0">✓ Шаг сделан</p>' : '<button class="btn gold" id="stepBtn" data-from="ai">Сделала этот шаг · +20 ✦</button>';
 function aiReadBox(){ if (!aiOn()) return ''; const c = store.get('asya-ai'); const have = c?.date === today && c.text;
-  return `<div class="grow" id="aiRead"><span class="eyebrow">✨ Разбор от Аси</span>${have ? `<p style="margin:0">${aiTxt(c.text)}</p>` : '<p class="note" style="margin:0">Ася посмотрит на карту через твой запрос, героиню и силы сегодня — и скажет лично тебе.</p><button class="btn gold" id="aiReadBtn">Попросить разбор ✨</button>'}</div>`; }
+  return `<div class="grow" id="aiRead"><span class="eyebrow">✨ Разбор от Аси</span>${have ? `<p style="margin:0">${aiTxt(c.text)}</p>${aiStepBtn()}` : '<p class="note" style="margin:0">Ася посмотрит на карту через твой запрос, героиню и силы сегодня — и скажет лично тебе.</p><button class="btn gold" id="aiReadBtn">Попросить разбор ✨</button>'}</div>`; }
 async function aiReading(){ const box = $('aiRead'), d = store.get('asya-day'); if (!box || !d) return; const a = byN(d.n), g = growStep();
   box.innerHTML = '<span class="eyebrow">✨ Разбор от Аси</span><div data-thk></div>'; thinking(box.querySelector('[data-thk]'));
   const r = await aiAsk('reading', {card: a.name, meaning: a.day.meaning, intent: intentToday('card'), hero: g ? g.a.name : '', stage: g?.s?.name || '', goal: G.st.goal ? goalName(G.st.goal) : '', battery: (G.st.bat || {})[today] || '', mood: diary.get()[0]?.d === today ? diary.get()[0]?.mood || '' : '', faith: G.st.faith || ''});
   if (r.text && !r.crisis) store.set('asya-ai', {date: today, text: r.text});
-  box.innerHTML = `<span class="eyebrow">✨ Разбор от Аси</span><p style="margin:0">${aiTxt(r.text || r.error)}</p>${r.error ? '<button class="btn" id="aiReadBtn">Ещё раз</button>' : ''}${aiNote(r.text, 'ai-card-' + today)}`; if (r.text) SFX.chime(); }
+  box.innerHTML = `<span class="eyebrow">✨ Разбор от Аси</span><p style="margin:0">${aiTxt(r.text || r.error)}</p>${r.error ? '<button class="btn" id="aiReadBtn">Ещё раз</button>' : aiStepBtn()}${aiNote(r.text, 'ai-card-' + today)}`; if (r.text) SFX.chime(); }
 /* Кнопка ИИ для любого раздела: агент на сервере (prompts.json), данные — только то, что нужно разделу. Ответ кэшируется на день. */
 const AIQ = {};
 function aiBox(id, agent, body, label = 'Что скажет Ася? ✨', hint = ''){ if (!aiOn()) return ''; AIQ[id] = {agent, body};
@@ -1696,11 +1697,13 @@ function amMemory(){ const y = new Date(now); y.setDate(y.getDate() - 1); const 
   return m ? `вчера вечером ты была «${m.name.toLowerCase()}» — начнём бережно` : 'ты сама выбрала, как начинать день'; }
 const PULSE_Q = ['Я чувствую свою силу', 'Я могу выдохнуть', 'Я слышу себя'];
 function pulseCard(){ const PL = G.st.pulse || [], first = PL[0];
-  return `<div class="tip" id="pulseCard"><span class="eyebrow">💗 Пульс себя · раз в неделю</span><p style="margin:0">Три коротких вопроса о том, как ты живёшь сейчас — от 1 до 10, по ощущению.</p>
+  return `<div class="tip" id="pulseCard"><span class="eyebrow">💗 Пульс себя · раз в неделю</span><p style="margin:0">Три коротких вопроса о том, как ты живёшь сейчас — от 1 до 10, по ощущению. ${first ? 'Сравним с тем, с чего ты начала.' : 'На седьмой день я покажу тебе: было → стало.'}</p>
     ${PULSE_Q.map((q, i) => `<label class="slider">${esc(q)} · <b id="plv${i}">${first ? first.s[i] : 5}</b><input type="range" min="1" max="10" value="${first ? first.s[i] : 5}" data-plq="${i}"></label>`).join('')}
-    <button class="btn gold" id="pulseSave">Сохранить · +10 ✦</button></div>`; }
-document.addEventListener('input', e => { const r = e.target.closest('[data-plq]'); if (r){ const b = $('plv' + r.dataset.plq); if (b) b.textContent = r.value; } });
-document.addEventListener('click', e => { if (!e.target.closest('#pulseSave')) return; const s = [...document.querySelectorAll('[data-plq]')].map(x => +x.value), PL = (G.st.pulse = G.st.pulse || []), first = PL[0];
+    <div class="row"><button class="btn gold" id="pulseSave" disabled>Сдвинь все три · +10 ✦</button><button class="btn" id="pulseLater">Позже</button></div></div>`; }
+document.addEventListener('input', e => { const r = e.target.closest('[data-plq]'); if (r){ const b = $('plv' + r.dataset.plq); if (b) b.textContent = r.value; r.dataset.touched = '1';
+  const all = [...document.querySelectorAll('[data-plq]')], sv = $('pulseSave'); if (sv && all.every(x => x.dataset.touched)){ sv.disabled = false; sv.textContent = 'Сохранить · +10 ✦'; } } });
+document.addEventListener('click', e => { if (!e.target.closest('#pulseLater')) return; G.st.pulseLater = today; G.save(); EV.add('pulse_later', ''); renderPath(); });
+document.addEventListener('click', e => { const sb = e.target.closest('#pulseSave'); if (!sb || sb.disabled) return; const s = [...document.querySelectorAll('[data-plq]')].map(x => +x.value), PL = (G.st.pulse = G.st.pulse || []), first = PL[0];
   PL.push({d: today, s}); G.save(); G.add(10, 'пульс себя'); EV.add('pulse', s.join('-'));
   const diff = first ? PULSE_Q.map((q, i) => `${q}: ${first.s[i]} → ${s[i]}`).join('\n') : 'Это твоя отправная точка. Через неделю я покажу, что изменилось.';
   fxCelebrate({icon: '💗', kicker: 'Пульс себя', title: first ? 'Было → стало' : 'Я запомнила, как ты сейчас', sub: diff, btn: 'Спасибо ✦'}); renderPath(); });
@@ -1788,6 +1791,7 @@ function noteBox(kind, prompt, src){ const id = 'nb' + (++noteN), done = diary.g
 document.addEventListener('click', e => { const b = e.target.closest('[data-note]'); if (!b) return; const tx = ($(b.dataset.note)?.value || '').trim();
   if (!tx){ toast('Напиши хотя бы пару слов — или надиктуй'); return; }
   diary.add({ts: Date.now(), d: today, kind: b.dataset.kind, src: b.dataset.src, q: b.dataset.q, text: tx.slice(0, 2000), parts: {}});
+  if (/^(card-|ai-card-)/.test(b.dataset.src || '')) EV.add('card_ans', 'note');
   buzz('success'); SFX.chime(); G.add(10, 'запись: ' + DKIND[b.dataset.kind][1].toLowerCase());
   b.closest('.note-box').outerHTML = `<div class="note-box"><span class="eyebrow">${DKIND[b.dataset.kind][0]} Записано в дневник · ${DKIND[b.dataset.kind][1]}</span><p style="margin:0;white-space:pre-wrap">${esc(tx)}</p><span class="note">Найдёшь во вкладке «Дневник» → «Мои записи». Через неделю посмотришь, что изменилось ✦</span></div>`; });
 
@@ -2186,7 +2190,7 @@ function renderPath(){
   if (cw && cwd < 7 && !G.st.chw.done?.[cwd]) side.unshift(`<button class="opt" data-go="vChakra"><span class="oi">◉</span><span>Неделя с центром «${esc(cw.ru)}» · день ${cwd + 1}<small>${esc(cw.week[cwd])}</small></span><span class="go">›</span></button>`);
   const walkCard = !ftueOn() && G.st.toured && !G.st.walked && dayNo() <= 3 && walkI < 0 ? `<div class="tip"><span class="eyebrow">🌟 Пройдёмся вместе?</span><p style="margin:0">${esc(fillT('{title}, я покажу, где что лежит, а ты попробуешь сама — пара минут, и ты как дома.'))}</p><div class="row"><button class="btn gold" data-walk="1">Пойдём ✦</button></div></div>` : '';
   const wk = walkI >= 0 ? walkLeft()[0]?.k : null;
-  const PL = G.st.pulse || [], plast = PL[PL.length - 1], pulseDue = G.st.walked && dayNo() >= 2 && (!plast || (Date.parse(today) - Date.parse(plast.d)) / 864e5 >= 7);
+  const PL = G.st.pulse || [], plast = PL[PL.length - 1], pulseDue = G.st.walked && G.st.pulseLater !== today && (!plast || (Date.parse(today) - Date.parse(plast.d)) / 864e5 >= (PL.length === 1 ? 6 : 7));  // второй замер — на 7-й день
   if (pulseDue) side.unshift(pulseCard());
   const eveT = G.st.eveTime && G.st.eveTime !== 'off' ? +G.st.eveTime - 1 : 18, eveOn = !ftueOn() && hour >= Math.min(18, eveT) && G.st.eveTime !== 'off' && !diary.get().some(e => e.d === today && e.kind === 'emo');
   if (eveOn){ const r = RITUALS_AM[G.st.ritualAm], amDone = G.st.amDay === today, nm = myName();
@@ -2384,7 +2388,7 @@ document.addEventListener('click', e => {
     const r = sb.getBoundingClientRect(); fxBurst(r.left + r.width / 2, r.top + r.height / 2, 22); G.add(30, 'смелость засчитана');
     fxCelebrate({icon: '💌', kicker: 'Смелость', title: 'Ты отправила', sub: VO ? fillV(vpick('c-sent', VO.celebrate.sent)) : 'Это и есть шаг: не идеально, а по-настоящему.'});
     if (!$('vHim').hidden) renderHim(); if (!$('vReady').hidden) renderReady(); const sv = store.get('asya-day'); if (sv) showDay(sv.n); return; }
-  const s = e.target.closest('#stepBtn'); if (s){ if (G.st.stepDay === today) return; G.st.steps++; G.st.stepDay = today;
+  const s = e.target.closest('#stepBtn'); if (s){ if (G.st.stepDay === today) return; G.st.steps++; G.st.stepDay = today; EV.add('card_ans', 'step', s.dataset.from || '');
     SFX.step(); buzz('success'); const r = s.getBoundingClientRect(); fxBurst(r.left + r.width / 2, r.top + r.height / 2, 22);
     const g = growStep(), sk0 = g ? G.st.skills[g.s.id] || 0 : 0; if (g){ const st0 = stageOf(); G.st.skills[g.s.id] = (G.st.skills[g.s.id] || 0) + 1; G.st.archSteps++; if (stageOf() > st0) stageUp(g.a); }
     if (g) addSphStep(skillSphere(g.a, g.s)); done('step'); G.add(20, g ? 'навык «' + g.s.name + '» растёт' : 'шаг сделан'); afterStep(g, sk0); const sv = store.get('asya-day'); if (sv) showDay(sv.n); return; }
