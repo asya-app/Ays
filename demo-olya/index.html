@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='8ca49473dd';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><script>(function(){var V='6c2b76545d';try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===V)return;var k='pfv-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var go=function(){var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())};(window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}):Promise.resolve()).then(go,go)}).catch(function(){})}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Оля</title></head><body>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Оля"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17111F">
@@ -5714,6 +5714,7 @@ const OlyaShopping = (() => {
     storyFact('sugar', 'Моя привычка', 'Без добавленного сахара', '3', 'ДНЯ ПОДРЯД ПО МОИМ ОТМЕТКАМ', 'Пример подписи к карточке личной привычки.')
   ];
   const storyPalettes = [
+    {paper: '#FBF4F2', ink: '#2B1E22', accent: '#B8466A', line: '#E6C9CF'},
     {paper: '#f3e8da', ink: '#2b2423', accent: '#6b3f4e', line: '#bd9e9b'},
     {paper: '#25262b', ink: '#f7ede4', accent: '#f0bfce', line: '#77606b'},
     {paper: '#ede2e5', ink: '#35272f', accent: '#744351', line: '#b594a2'}
@@ -5758,11 +5759,36 @@ const OlyaShopping = (() => {
   const storyMood = topic => { const u = storyMoodUrl(topic); if (!u || PF_NAV.stories.mood === false) return Promise.resolve(null);
     return STORY_IMG[u] ||= new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }); };
   const storyFont = (w, px, kind) => `${w} ${px}px ${(kind === 'd' ? getComputedStyle(document.documentElement).getPropertyValue('--display') : getComputedStyle(document.body).fontFamily).trim() || (kind === 'd' ? 'Georgia' : 'system-ui')}`;
+  /* 1.12 бесплатная красота вместо нейрофото: рисованная иллюстрация по теме (значок, пятна, искры, наклейка) */
+  const STORY_ICO = {dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12', glass: 'M6 3h12l-1.5 17a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2zM6.6 9h10.8',
+    plate: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z', heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+    sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+    leaf: 'M5 19c0-9 6-14 15-14c0 9-5 15-14 15zM5 19l8-8', flame: 'M12 22a6 6 0 0 0 6-6c0-4-3-6-4-10c-2 2-3 4-3 6c-1-1-2-2-2-4c-2 2-3 5-3 8a6 6 0 0 0 6 6z',
+    moon: 'M20 14a8 8 0 1 1-10-10a6 6 0 0 0 10 10z', book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5', steps: 'M8 3c2 0 3 2 3 5s-1 5-3 5s-3-2-3-5s1-5 3-5zM16 9c2 0 3 2 3 5s-1 5-3 5s-3-2-3-5s1-5 3-5z'};
+  const storyIcon = t => { t = String(t);
+    return /workout|squat|plank|stairs|energy|posture|week/.test(t) ? 'dumbbell' : /water/.test(t) ? 'glass' : /food|meal|protein|veg|tea|phone|prep|december|plan_food/.test(t) ? 'plate'
+      : /run|steps|walk|move|air|friend/.test(t) ? 'steps' : /streak|ms_|comeback|start/.test(t) ? 'flame' : /lesson|thanks|book/.test(t) ? 'book'
+      : /evening|sleep|winter|gentle|rest|silence|autumn/.test(t) ? 'moon' : /morning|summer|monday|spring|high/.test(t) ? 'sun' : /breath|stretch|checkin|ask_me|leaf/.test(t) ? 'leaf' : 'heart'; };
+  const storyArt = (ctx, fact, {paper, ink, accent, line}) => {
+    const r = storyHash(fact.topic + fact.title), cx = 540, cy = 468;
+    ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(76, 158, 928, 620, 36) : ctx.rect(76, 158, 928, 620); ctx.clip();
+    const g = ctx.createLinearGradient(76, 158, 1004, 778); g.addColorStop(0, accent + '22'); g.addColorStop(1, accent + '0a'); ctx.fillStyle = g; ctx.fillRect(76, 158, 928, 620);
+    ctx.fillStyle = accent + '1f'; for (let k = 0; k < 3; k++){ const x = 120 + (r >> (k * 4)) % 820, y = 190 + (r >> (k * 3 + 2)) % 540, rr = 90 + (r >> k) % 120; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
+    ctx.restore();
+    ctx.strokeStyle = line; ctx.lineWidth = 3; ctx.setLineDash([2, 14]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, 262, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, cy, 200, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(cx - 168, cy - 168); ctx.scale(14, 14); ctx.strokeStyle = paper; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(new Path2D(STORY_ICO[storyIcon(fact.topic)])); ctx.restore();
+    ctx.fillStyle = accent; ctx.font = '56px Georgia'; ctx.textAlign = 'center';
+    [[230, 250], [870, 300], [820, 680], [260, 640]].forEach(([x, y], k) => { if ((r >> k) & 1 || k < 2){ ctx.globalAlpha = .55 + k * .1; ctx.fillText('✦', x, y); } }); ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    const tag = (fact.metric && /ДЕН/.test(fact.desc) ? 'ДЕНЬ ' + fact.metric : fact.label || '').toUpperCase().slice(0, 22);
+    if (tag){ ctx.save(); ctx.translate(780, 690); ctx.rotate(-0.08); ctx.font = storyFont(700, 34, 'b'); const w = ctx.measureText(tag).width + 56;
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-w / 2, -34, w, 68, 34) : ctx.rect(-w / 2, -34, w, 68); ctx.fill(); ctx.fillStyle = paper; ctx.textAlign = 'center'; ctx.fillText(tag, 0, 12); ctx.restore(); }
+  };
   const storyDraw = (canvas, fact, draft) => {
     const ctx = canvas.getContext('2d');
     const {paper, ink, accent, line} = storyPalettes[draft.palette];
     ctx.fillStyle = paper; ctx.fillRect(0, 0, 1080, 1920);
-    const pic = draft.photo || (draft.placement === 'cover' ? draft.mood : null);
+    const pic = draft.photo || (draft.placement === 'cover' && draft.bg === 'mood' ? draft.mood : null);
     if (pic && draft.placement === 'cover'){
       ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(76, 158, 928, 620, 36) : ctx.rect(76, 158, 928, 620); ctx.clip();
       storyCrop(ctx, pic, 76, 158, 928, 620); ctx.restore();
@@ -5774,10 +5800,7 @@ const OlyaShopping = (() => {
       if (draft.photo){
         ctx.save(); ctx.beginPath(); ctx.arc(536, 450, 166, 0, 2 * Math.PI); ctx.clip();
         storyCrop(ctx, draft.photo, 370, 284, 332, 332); ctx.restore();
-      } else {
-        ctx.fillStyle = accent; ctx.font = '148px Georgia'; ctx.textAlign = 'center';
-        ctx.fillText('✦', 536, 500); ctx.textAlign = 'left';
-      }
+      } else storyArt(ctx, fact, {paper, ink, accent, line});
     }
     ctx.font = '600 27px system-ui'; ctx.fillStyle = accent;
     ctx.fillText(draft.example ? 'ПРИМЕР СТОРИС' : 'МОЙ ДЕНЬ · ' + fact.label.toUpperCase(), 86, 126);
@@ -5810,8 +5833,8 @@ const OlyaShopping = (() => {
       ? 'Демонстрационные результаты для знакомства с редактором.' : 'Выбери один из трёх сюжетов. Фото и подпись можно добавить перед сохранением.'}</p></header>
       <div class="story-picks" role="group" aria-label="Выбрать сюжет">${cards.map((f, index) => `<button type="button" data-story-pick="${index}" aria-pressed="false"><span>${esc(f.topic === 'plan' ? 'План · ' + f.label : f.label)}</span><b>${esc(f.title)}</b></button>`).join('')}</div>${example ? '' : `<button type="button" class="lnk story-more" data-story-more>Ещё варианты ↻</button><details class="story-habit"><summary>Нечего показать? Шаг за минуту — и будет повод</summary>${storyMicroRow()}</details>`}
       <div class="story-layout"><canvas width="1080" height="1920" role="img"></canvas><div class="story-controls">
-      <label>Оформление<select data-story-palette><option value="0">Тёплое</option><option value="1">Тёмное</option><option value="2">Розовое</option></select></label>
-      <label>Добавить своё фото<span class="story-file"><span aria-hidden="true">Выбрать фото</span><input data-story-photo type="file" accept="image/jpeg,image/png,image/webp"></span></label>
+      <label>Оформление<select data-story-palette><option value="0">Роза</option><option value="1">Тёплое</option><option value="2">Тёмное</option><option value="3">Пудра</option></select></label>
+      <label>Картинка<select data-story-bg><option value="art">Рисунок</option><option value="mood">Фото настроения</option></select></label><label>Добавить своё фото<span class="story-file"><span aria-hidden="true">Выбрать фото</span><input data-story-photo type="file" accept="image/jpeg,image/png,image/webp"></span></label>
       <div data-story-photo-controls hidden><label>Как разместить фото<select data-story-placement><option value="cover">Фотография</option><option value="avatar">Портрет в круге</option></select></label><button type="button" class="lnk" data-story-remove>Убрать фото</button></div>
       <label>Фраза на картинке<input data-story-note maxlength="90" placeholder="Например, в своём ритме"></label></div></div>
       <div class="story-actions"><a class="btn gold" data-story-download download="olya-story.png" aria-disabled="true">Скачать PNG</a><button type="button" class="btn" data-story-share hidden>Поделиться</button></div>
@@ -5860,7 +5883,7 @@ const OlyaShopping = (() => {
     });
     cleaner.observe(sheetNode, {attributes: true, attributeFilter:['hidden'], childList: true, subtree: true});
     if (!example) storyMood(fact().topic).then(im => { if (im && root.isConnected){ draft.mood = im; refresh(); } });
-    root.querySelector('[data-story-palette]').value = draft.palette;
+    root.querySelector('[data-story-palette]').value = draft.palette; root.querySelector('[data-story-bg]').value = draft.bg || 'art';
     root.querySelector('[data-story-placement]').value = draft.placement;
     root.querySelector('[data-story-note]').value = draft.note;
     photoControls.hidden = !draft.photo;
@@ -5873,6 +5896,7 @@ const OlyaShopping = (() => {
     root.addEventListener('change', e => {
       const t = e.target;
       if (t.matches('[data-story-palette]')){ draft.palette = +t.value; refresh(); }
+      if (t.matches('[data-story-bg]')){ draft.bg = t.value; EV.add('story_bg', t.value); refresh(); }
       if (t.matches('[data-story-invite]')){ draft.invite = t.checked; refresh(); }
       if (t.matches('[data-story-placement]')){ draft.placement = t.value; refresh(); }
       if (!t.matches('[data-story-photo]')) return;
@@ -5952,11 +5976,14 @@ const OlyaShopping = (() => {
     const cards = storyFacts(), pt = ((GM || {}).earn || {}).story_share;
     sheet(`<section class="snudge"><span class="eyebrow">${esc(why || 'Твой день')}</span><h2>Ты сегодня большая молодец 🤍</h2><p>Это можно показать. Вот три готовые сторис — выбери любую и выложи в одно касание.${pt && (st.storyPaid || '') !== dayKey() ? ` Собери сторис дня — <b>+${pt}</b> баллов, а выкладывать или нет, решаешь ты.` : ''}</p>
       <div class="snq">${cards.map((f, i) => `<figure><canvas width="1080" height="1920" data-sn="${i}" role="img" aria-label="${esc(f.title)}"></canvas><button type="button" class="btn gold sm" data-sn-go="${i}">Выложить</button><button type="button" class="lnk" data-sn-edit="${esc(f.topic)}">Изменить</button></figure>`).join('')}</div>
-      <p class="note">Подпись с приглашением скопируется сама — вставь её в сторис. Своё фото можно добавить в «Изменить».</p><button type="button" class="lnk" data-sheet-x>Не сейчас</button></section>`);
-    const root = document.querySelector('#pfSheet .snudge'), files = [];
-    cards.forEach((f, i) => { const cv = root.querySelector(`[data-sn="${i}"]`), dr = {palette: 0, placement: 'cover', note: '', invite: true};
-      const paint = () => { storyDraw(cv, f, dr); cv.toBlob(b => { if (!b) return; files[i] = new File([b], 'story.png', {type: 'image/png'}); }, 'image/png'); };
-      paint(); storyMood(f.topic).then(im => { if (im && root.isConnected){ dr.mood = im; paint(); } }); });
+      <label class="btn snself">Добавить моё селфи<input type="file" accept="image/*" capture="user" data-sn-self hidden></label>
+      <p class="note">Подпись с приглашением скопируется сама — вставь её в сторис.</p><button type="button" class="lnk" data-sheet-x>Не сейчас</button></section>`);
+    const root = document.querySelector('#pfSheet .snudge'), files = [], paints = [];
+    cards.forEach((f, i) => { const cv = root.querySelector(`[data-sn="${i}"]`), dr = {palette: 0, placement: 'cover', note: '', invite: true, bg: 'art'};
+      const paint = photo => { if (photo !== undefined) dr.photo = photo; files[i] = null; storyDraw(cv, f, dr); cv.toBlob(b => { if (!b) return; files[i] = new File([b], 'story.png', {type: 'image/png'}); }, 'image/png'); };
+      paints.push(paint); paint(); });
+    root.querySelector('[data-sn-self]').addEventListener('change', e => { const fl = e.target.files?.[0]; if (!fl || !/^image\//.test(fl.type) || fl.size > 12e6) return;
+      const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { paints.forEach(pt => pt(im)); EV.add('story_selfie', 'nudge'); toast('Селфи в сторис 🤍'); }; im.src = rd.result; }; rd.readAsDataURL(fl); });
     root.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.snEdit){ EV.add('story_nudge_edit', b.dataset.snEdit); return storyOpen(b.dataset.snEdit); }
       if (b.dataset.snGo == null) return;
@@ -5975,7 +6002,7 @@ const OlyaShopping = (() => {
     const slot = dayKey() + (new Date().getHours() < 16 ? 'd' : 'e'), N = (st.storyNudge ||= {}); if (N[slot] || (st.storyNudgeOff || '') === dayKey()) return; N[slot] = 1; save();
     let tries = 0; const go = () => { const sh = $('pfSheet'); if (sh && !sh.hidden){ if (++tries < 40) setTimeout(go, 1500); return; } storyNudgeOpen(STORY_WHY[ev]); }; setTimeout(go, 1800); };
   { const _ev = EV.add.bind(EV); EV.add = (n, a, b) => { _ev(n, a, b); try { storyMoment(n); } catch {} }; }
-  document.head.insertAdjacentHTML('beforeend', '<style>.snudge h2{margin:4px 0 6px}.snq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.snq figure{margin:0;display:grid;gap:6px;min-width:0}.snq canvas{width:100%;aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line)}.snq .btn{width:100%!important;margin:0!important;min-height:44px!important;padding:0 6px!important;font-size:14px}.snq .lnk{min-height:36px;font-size:13px}.snq [aria-disabled=true]{opacity:.6}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.snudge h2{margin:4px 0 6px}.snq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.snq figure{margin:0;display:grid;gap:6px;min-width:0}.snq canvas{width:100%;aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line)}.snq .btn{width:100%!important;margin:0!important;min-height:44px!important;padding:0 6px!important;font-size:14px}.snq .lnk{min-height:36px;font-size:13px}.snq [aria-disabled=true]{opacity:.6}.snself{display:flex!important;box-sizing:border-box;width:100%!important;max-width:100%;align-items:center;justify-content:center;margin:0 0 6px!important;cursor:pointer}</style>');
   document.addEventListener('click', e => {
     const trigger = e.target.closest('[data-story-open]');
     if (PF_NAV.stories && trigger) storyOpen(trigger.dataset.storyOpen);
