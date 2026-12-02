@@ -5763,10 +5763,12 @@ const OlyaShopping = (() => {
     storyFact('reflection', 'Внимание к себе', 'Сегодня я спросила себя, как я', '1', 'Короткая пауза для себя', 'Пример подписи после личной отметки.'),
     storyFact('visit', 'Мой ритм', 'Сегодня заглянула к себе', '', 'Минутка внимания к себе', 'Пример подписи о тихом дне.')
   ];
-  const storyPalettes = [
-    {shadow: '33,20,20', accent: '#f5d6bd'},
-    {shadow: '17,22,28', accent: '#dce3ed'},
-    {shadow: '55,23,42', accent: '#f4cddd'}
+  const storyThemes = [
+    ['movement', 'Движение', ['run', 'steps', 'workout']],
+    ['learning', 'Обучение', ['lesson', 'learning', 'course']],
+    ['care', 'Забота о себе', ['practice', 'reflection', 'note', 'step', 'visit', 'journey']],
+    ['food', 'Питание и вода', ['food', 'water', 'sugar']],
+    ['plans', 'Планы', ['plan']]
   ];
   const storyBackdrops = {workout: 'hero-squat.jpg', run: 'wk-run.jpg', sugar: 'food-yogurt.jpg', food: 'food-bowl.jpg',
     steps: 'wk-run.jpg', lesson: 'progress-gear.jpg', learning: 'progress-gear.jpg', course: 'progress-gear.jpg',
@@ -5851,10 +5853,9 @@ const OlyaShopping = (() => {
   };
   const storyDraw = (canvas, fact, draft, art) => {
     const ctx = canvas.getContext('2d');
-    const {shadow, accent} = storyPalettes[draft.palette];
+    const shadow = '33,20,20', accent = '#f5d6bd';
     const studio = draft.format === 'poster';
-    const portrait = !studio && draft.photo && draft.placement === 'avatar';
-    const photo = !studio && !portrait && draft.photo ? draft.photo : art;
+    const photo = !studio && draft.photo ? draft.photo : art;
     const label = fact.topic === 'morning' ? 'ПЛАН НА УТРО' : fact.topic === 'plan' ? 'ПЛАН НА СЕГОДНЯ' : fact.label.toUpperCase();
     const details = ['food', 'journey'].includes(fact.topic) && fact.metric ? '' : fact.desc;
     const title = fact.title;
@@ -5872,22 +5873,8 @@ const OlyaShopping = (() => {
     ctx.fillStyle = shade;
     ctx.fillRect(0, 620, 1080, 1300);
 
-    if (portrait){
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(540, 575, 190, 0, 2 * Math.PI);
-      ctx.clip();
-      storyCrop(ctx, draft.photo, 350, 385, 380, 380);
-      ctx.restore();
-      ctx.beginPath();
-      ctx.arc(540, 575, 197, 0, 2 * Math.PI);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    const x = studio || portrait ? 540 : 86;
-    ctx.textAlign = studio || portrait ? 'center' : 'left';
+    const x = studio ? 540 : 86;
+    ctx.textAlign = studio ? 'center' : 'left';
     ctx.fillStyle = accent;
     ctx.font = '650 28px system-ui';
     ctx.letterSpacing = '3px';
@@ -5909,15 +5896,16 @@ const OlyaShopping = (() => {
     ctx.fillStyle = accent;
     const copy = storyLines(ctx, details, 900, 2);
     copy.forEach((value, i) => ctx.fillText(value, x, detailY + i * 44));
-    ctx.font = 'italic 37px Georgia';
-    ctx.fillStyle = white;
-    const noteY = detailY + copy.length * 44 + 9;
-    storyLines(ctx, draft.note, 900, 2).forEach((value, i) => ctx.fillText(value, x, noteY + i * 44));
     storySignature(ctx, PF_NAV.stories.mark || PF_NAME, '#d7c8be', 1705, x);
     ctx.textAlign = 'left';
   };
   const storyEntry = (origin, label = 'Создать сторис') => PF_NAV.stories
     ? `<button type="button" class="btn story-entry" data-story-open="${origin}">${label}</button>` : '';
+  const storyInvitation = () => {
+    const today = storyFacts().find(item => !['course', 'learning', 'journey'].includes(item.topic));
+    const line = today ? 'Есть повод поделиться тем, что ты сделала.' : 'У тихого дня тоже может быть своя история.';
+    return `<div class="block story-invitation"><h2>Твоя сторис сегодня</h2><p>${line}</p>${storyEntry('home', 'Открыть сторис')}</div>`;
+  };
   const storyUrl = topic => {
     const bot = PF_NAV.stories.bot;
     return typeof bot === 'string' && /^[A-Za-z0-9_]{5,32}$/.test(bot) ? `https://t.me/${bot}?start=story_${topic}` : '';
@@ -5926,14 +5914,17 @@ const OlyaShopping = (() => {
     if (!example) storyRecordVisit();
     const facts = example ? storyExample() : storyFacts();
     const plans = storyPlans();
-    const catalog = mode === 'day' ? storyTimeline(facts, example) : example ? facts
+    const all = mode === 'day' ? storyTimeline(facts, example) : example ? facts
       : [...facts, storyVisit(), ...plans];
+    const themes = storyThemes.filter(([, , topics]) => all.some(item => topics.includes(item.topic)));
+    const theme = themes.find(([id]) => id === carry?.theme);
+    const catalog = theme ? all.filter(item => theme[2].includes(item.topic)) : all;
     const pages = Math.ceil(catalog.length / 3);
     const preferred = catalog.findIndex(f => f.topic === origin);
     const page = carry?.page ?? Math.max(0, Math.floor(preferred / 3));
     const cards = catalog.slice(page * 3, page * 3 + 3);
     const preferredHere = cards.findIndex(f => f.topic === origin);
-    const draft = {palette: 0, photo: null, placement: 'cover', note: '', format: 'photo',
+    const draft = {photo: null, format: 'photo',
       ...carry?.draft, index: Math.max(0, preferredHere), example};
     const intro = example ? 'Вот как выглядит карточка с результатом.' : mode === 'day'
       ? 'Утром выбери шаг, днём поделись действием, вечером подведи итог.'
@@ -5942,17 +5933,21 @@ const OlyaShopping = (() => {
     sheet(`<section class="story-editor" aria-label="Редактор сторис"><header><h2>Сторис на сегодня</h2><p>${intro}</p></header>
       <div class="story-modes" role="group" aria-label="Формат сторис"><button type="button" data-story-mode="results" aria-pressed="${mode === 'results'}">Достижения</button><button type="button" data-story-mode="day" aria-pressed="${mode === 'day'}">День в трёх сторис</button></div>
       ${!example && PF_NAV.stories.demo ? '<button type="button" class="lnk story-copy" data-story-example>Посмотреть пример</button>' : ''}
+      ${mode === 'results' && themes.length ? `<label class="story-theme">Тема<select data-story-theme><option value="">Для тебя</option>${themes.map(([id, label]) => `<option value="${id}" ${theme?.[0] === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>` : ''}
       <div class="story-picks" role="group" aria-label="Выбрать сюжет">${cards.map((f, index) => `<button type="button" data-story-pick="${index}" aria-pressed="false"><span>${esc(f.topic === 'plan' && mode === 'results' ? 'План · ' + f.label : f.label)}</span><b>${esc(f.title)}</b></button>`).join('')}</div>
       ${pages > 1 ? `<button type="button" class="lnk story-copy" data-story-more>Ещё сюжеты <span aria-hidden="true">${page + 1}/${pages}</span></button>` : ''}
       ${!example && mode === 'results' ? `<button type="button" class="lnk story-copy" data-story-reflection aria-pressed="${LS.get('story-reflection-day') === dayKey()}">${LS.get('story-reflection-day') === dayKey() ? 'Убрать отметку о паузе' : 'Я сделала паузу для себя'}</button>` : ''}
       <div class="story-layout"><canvas width="1080" height="1920" role="img"></canvas><div class="story-controls">
       <label>Формат<select data-story-format><option value="photo">Фотоистория</option><option value="poster">Студийный кадр</option></select></label>
-      <label>Цвет<select data-story-palette><option value="0">Тёплый</option><option value="1">Тёмный</option><option value="2">Розовый</option></select></label>
       <label>Добавить своё фото<span class="story-file"><span aria-hidden="true">Выбрать фото</span><input data-story-photo type="file" accept="image/jpeg,image/png,image/webp"></span></label>
-      <div data-story-photo-controls hidden><label>Как разместить фото<select data-story-placement><option value="cover">Фотография</option><option value="avatar">Портрет в круге</option></select></label><button type="button" class="lnk" data-story-remove>Убрать фото</button></div>
-      <label>Фраза на картинке<input data-story-note maxlength="90" placeholder="Например, в своём ритме"></label></div></div>
+      <div data-story-photo-controls hidden><button type="button" class="lnk" data-story-remove>Убрать фото</button></div>
+      </div></div>
       <div class="story-actions"><a class="btn gold" data-story-download download="olya-story.png" aria-disabled="true">Скачать PNG</a><button type="button" class="btn" data-story-share hidden>Поделиться</button></div>
-      <label>Подпись к публикации<textarea data-story-caption maxlength="420" rows="3"></textarea></label>
+      <label>Подпись к публикации<textarea data-story-caption maxlength="420" rows="3" aria-describedby="story-caption-tip"></textarea></label>
+      <p class="note" id="story-caption-tip">Поправь текст или надиктуй фразу через микрофон клавиатуры.</p>
+      <details class="story-habit"><summary>Добавить свою мысль</summary>
+        <label>Что добавить в подпись?<input data-story-caption-request maxlength="140" placeholder="Например, сегодня вышла с подругой"></label>
+        <button type="button" class="lnk story-copy" data-story-append>Добавить в подпись</button></details>
       ${!example && storyUrl(cards[draft.index].topic) ? '<button type="button" class="lnk story-copy" data-story-add-link>Добавить ссылку на дневник</button>' : ''}
       <button type="button" class="lnk story-copy" data-story-copy>Скопировать подпись</button>
       ${!example && storyUrl(cards[draft.index].topic) ? `<details class="story-habit"><summary>Как добавить ссылку в сторис</summary>
@@ -5981,10 +5976,10 @@ const OlyaShopping = (() => {
     };
     const refresh = () => {
       root.querySelectorAll('[data-story-pick]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === draft.index)));
-      canvas.setAttribute('aria-label', [example ? 'Пример' : '', fact().title, storyMetric(fact()), fact().desc, draft.note].filter(Boolean).join('. '));
+      canvas.setAttribute('aria-label', [example ? 'Пример' : '', fact().title, storyMetric(fact()), fact().desc].filter(Boolean).join('. '));
       refreshLink();
       const studio = draft.format === 'poster';
-      const needsBackdrop = studio || !draft.photo || draft.placement === 'avatar';
+      const needsBackdrop = studio || !draft.photo;
       const art = needsBackdrop ? storyArtFor(fact(), studio) : null;
       if (art && !art.complete && !pending.has(art)){
         pending.add(art);
@@ -6015,25 +6010,25 @@ const OlyaShopping = (() => {
       }
     });
     cleaner.observe(sheetNode, {attributes: true, attributeFilter:['hidden'], childList: true, subtree: true});
-    root.querySelector('[data-story-palette]').value = draft.palette;
     root.querySelector('[data-story-format]').value = draft.format;
-    root.querySelector('[data-story-placement]').value = draft.placement;
-    root.querySelector('[data-story-note]').value = draft.note;
     photoControls.hidden = !draft.photo || draft.format !== 'photo';
     caption.value = captions.get(captionKey()) ?? fact().caption;
     refresh();
     if (!example) EV.add('story_open', origin);
     root.addEventListener('input', e => {
-      if (e.target.matches('[data-story-note]')){ draft.note = e.target.value; refresh(); }
       if (e.target === caption) refreshLink();
     });
     root.addEventListener('change', e => {
       const t = e.target;
-      if (t.matches('[data-story-palette]')){ draft.palette = +t.value; refresh(); }
+      if (t.matches('[data-story-theme]')){
+        captions.set(captionKey(), caption.value);
+        storyOpen('home', example, {draft, captions, theme: t.value}, mode);
+        sheetNode.querySelector('[data-story-theme]')?.focus({preventScroll: true});
+        return;
+      }
       if (t.matches('[data-story-format]')){
         draft.format = t.value; photoControls.hidden = !draft.photo || draft.format !== 'photo'; refresh();
       }
-      if (t.matches('[data-story-placement]')){ draft.placement = t.value; refresh(); }
       if (!t.matches('[data-story-photo]')) return;
       const id = ++photoId;
       const image = t.files?.[0];
@@ -6064,9 +6059,22 @@ const OlyaShopping = (() => {
         refreshLink();
         return;
       }
+      if (b.matches('[data-story-append]')){
+        const request = root.querySelector('[data-story-caption-request]');
+        const phrase = request.value.trim();
+        if (!phrase){ request.focus(); return; }
+        const updated = [text(), phrase].filter(Boolean).join('\n\n');
+        if (updated.length > caption.maxLength){ status.textContent = 'Сократи подпись или свою фразу, чтобы они поместились вместе.'; return; }
+        caption.value = updated;
+        request.value = '';
+        refreshLink();
+        status.textContent = 'Мысль добавлена в подпись.';
+        caption.focus();
+        return;
+      }
       if (b.matches('[data-story-more]')){
         captions.set(captionKey(), caption.value);
-        storyOpen('home', example, {draft, captions, page: (page + 1) % pages}, mode);
+        storyOpen('home', example, {draft, captions, theme: theme?.[0], page: (page + 1) % pages}, mode);
         sheetNode.querySelector('[data-story-more]')?.focus({preventScroll: true});
         return;
       }
@@ -6137,6 +6145,21 @@ const OlyaShopping = (() => {
     const trigger = e.target.closest('[data-story-open]');
     if (PF_NAV.stories && trigger) storyOpen(trigger.dataset.storyOpen, false, null, trigger.dataset.storyStartMode || 'results');
   });
+
+  {
+    const query = new URLSearchParams(location.search);
+    if (PF_NAV.stories && (query.get('go') === 'pf_story' || TG?.initDataUnsafe?.start_param === 'go_pf_story')){
+      const openDailyStory = () => {
+        if (ftueOn() || (!st.start && !st.coachDone)) return;
+        showView('pf_home');
+        storyOpen('home');
+        EV.add('crm_open', 'story_evening', 'pf_story');
+      };
+      const ready = () => setTimeout(openDailyStory, 1850);
+      if (document.readyState === 'complete') ready();
+      else window.addEventListener('load', ready, {once: true});
+    }
+  }
 
   const render = id => { if (id === 'pf_start') return renderStart(); const s = byId[id.slice(3)]; if (!s || !R[s.type]) return; setTimeout(fabSync, 0); const hp = (s.type === 'food' && PF_NAV.food_v2) || (s.type === 'workout' && PF_NAV.wk_v2) ? '' : mSex((MD.heads || {})[s.type]); $(id).innerHTML = (hp && !gateLocked(s) && !locked(s) && !ui[s.id] ? `<div class="hhero sm" style="background-image:url('${esc(hp)}')"></div>` : '') + (gateLocked(s) ? gateScreen(s) : locked(s) ? lockScreen(s) : (s.type === 'home' ? (setTimeout(() => { if (!st.coachDone && !ftueOn() && !st.tourShownAt){ st.tourShownAt = Date.now(); save(); setTimeout(() => { if (document.querySelector('.view:not([hidden])')?.id !== HOME){ st.tourShownAt = 0; save(); return; } st.tourDone ? coach(0) : tourShow(0); }, 500);  /* 1.12: экскурсия — только если она всё ещё на главной, иначе покажем в следующий заход */ } }, 700), (MD.home && !PF_NAV.home_v2 ? `<div class="hhero" style="background-image:url('${esc(mSex(MD.home))}')"></div>` : '') + (PF_NAV.home_v2  /* 30.11 «как у лидеров»: первый экран — кольца дня, быстрые кнопки, один следующий шаг; письмо — строкой, гайды — в конце */
       ? R.home(s).replace('</h1></div>', '</h1></div>' + myDay() + quickBar() + (letterCard() ? `<button class="block hletter" data-letter-open="1"><span class="hlav">${esc((EXN || 'О')[0])}</span><span class="hlt"><b>${esc(((XC || {}).letter || {}).title || 'Письмо')}</b><small>${esc((((XC || {}).letter || {}).text || [''])[0].slice(0, 60))}…</small></span><span class="go">›</span></button>` : '')) + guidesCard()
