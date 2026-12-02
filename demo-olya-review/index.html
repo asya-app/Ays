@@ -5616,7 +5616,7 @@ const OlyaShopping = (() => {
     }
   };
 
-  if (PF_NAV.stories) document.head.insertAdjacentHTML("beforeend", "<style>.story-editor { display: grid; gap: 14px; color: var(--text); font: 400 .9rem/1.45 system-ui, sans-serif; }\n.story-editor header h2 { margin: 0 0 5px; font-size: 1.8rem; }\n.story-editor header p { margin: 0; color: var(--muted); }\n.story-editor .story-modes { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 5px; background: var(--panel); padding: 4px; border: 1px solid var(--line); border-radius: 11px; }\n.story-editor .story-modes button { min-height: 44px; padding: 4px 6px; border: 0; border-radius: 8px; color: var(--text); background: transparent; font: 650 .77rem/1.2 system-ui,sans-serif; }\n.story-editor .story-modes button[aria-pressed=\"true\"] { color: var(--on-gold); background: var(--gold); }\n.story-editor .story-picks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }\n.story-editor .story-picks button {\n  display: grid; align-content: start; gap: 4px; min-width: 0; min-height: 60px; padding: 8px;\n  text-align: left; border: 1px solid var(--line); border-radius: 9px;\n  color: var(--text); background: var(--panel); font: inherit; overflow-wrap: anywhere;\n}\n.story-editor .story-picks button[aria-pressed=\"true\"] { border-color: var(--gold); background: var(--factory-selected,var(--panel)); }\n.story-editor .story-picks span { font-size: .68rem; color: var(--muted); }\n.story-editor .story-picks b { font-size: .74rem; line-height: 1.25; }\n.story-editor .story-layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); align-items: start; gap: 12px; }\n.story-editor canvas { width: 100%; aspect-ratio: 9 / 16; border-radius: 11px; border: 1px solid var(--line); }\n.story-editor .story-controls, .story-editor label { display: grid; gap: 6px; min-width: 0; }\n.story-editor .story-controls { gap: 12px; }\n.story-editor :is(input:not([type=\"checkbox\"]),select,textarea) {\n  min-width: 0; width: 100%; min-height: 44px; margin: 0; padding: 8px;\n  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px;\n  box-sizing: border-box; font: 400 1rem/1.35 system-ui, sans-serif;\n}\n.story-editor .story-file { position: relative; display: grid; align-items: center; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--gold); background: var(--panel); }\n.story-editor .story-file input[type=\"file\"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }\n.story-editor .story-file:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }\n.story-editor .story-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.story-editor .story-actions .btn { flex: 1 1 126px; width: auto; margin: 0; text-align: center; }\n.story-editor :is(.story-copy, .story-habit summary, .lnk[data-story-example]) { min-height: 44px; }\n.story-editor .story-copy { justify-self: start; }\n.story-editor [aria-disabled=\"true\"] { opacity: .6; cursor: wait; }\n.story-editor .note { margin: 0; }\n.story-editor [data-story-status]:empty { display: none; }\n.story-editor .story-habit { border-top: 1px solid var(--line); padding-block: 4px; }\n.story-editor .story-habit summary { align-content: center; cursor: pointer; }\n.story-editor :is(button,input,select,textarea,a):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }\n@media (max-width: 350px) {\n  .story-editor .story-picks button { padding: 6px; }\n  .story-editor .story-layout { gap: 8px; }\n}\n</style>");
+  if (PF_NAV.stories) document.head.insertAdjacentHTML("beforeend", "<style>.story-editor { display: grid; gap: 14px; color: var(--text); font: 400 .9rem/1.45 system-ui, sans-serif; }\n.story-editor header h2 { margin: 0 0 5px; font-size: 1.8rem; }\n.story-editor header p { margin: 0; color: var(--muted); }\n.story-editor .story-modes { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 5px; background: var(--panel); padding: 4px; border: 1px solid var(--line); border-radius: 11px; }\n.story-editor .story-modes button { min-height: 44px; padding: 4px 6px; border: 0; border-radius: 8px; color: var(--text); background: transparent; font: 650 .77rem/1.2 system-ui,sans-serif; }\n.story-editor .story-modes button[aria-pressed=\"true\"] { color: var(--on-gold); background: var(--gold); }\n.story-editor .story-picks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }\n.story-editor .story-picks button {\n  display: grid; align-content: start; gap: 4px; min-width: 0; min-height: 60px; padding: 8px;\n  text-align: left; border: 1px solid var(--line); border-radius: 9px;\n  color: var(--text); background: var(--panel); font: inherit; overflow-wrap: anywhere;\n}\n.story-editor .story-picks button[aria-pressed=\"true\"] { border-color: var(--gold); background: var(--factory-selected,var(--panel)); }\n.story-editor .story-picks span { font-size: .68rem; color: var(--muted); }\n.story-editor .story-picks b { font-size: .74rem; line-height: 1.25; }\n.story-editor .story-layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); align-items: start; gap: 12px; }\n.story-editor canvas { width: 100%; aspect-ratio: 9 / 16; border-radius: 11px; border: 1px solid var(--line); }\n.story-editor .story-controls, .story-editor label { display: grid; gap: 6px; min-width: 0; }\n.story-editor .story-controls { gap: 12px; }\n.story-editor :is(input:not([type=\"checkbox\"]),select,textarea) {\n  min-width: 0; width: 100%; min-height: 44px; margin: 0; padding: 8px;\n  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px;\n  box-sizing: border-box; font: 400 1rem/1.35 system-ui, sans-serif;\n}\n.story-editor .story-file { position: relative; display: grid; align-items: center; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--gold); background: var(--panel); }\n.story-editor .story-file input[type=\"file\"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }\n.story-editor .story-file:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }\n.story-editor .story-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.story-editor .story-actions .btn { flex: 1 1 126px; width: auto; margin: 0; text-align: center; }\n.story-editor :is(.story-copy, .story-habit summary, .lnk[data-story-example]) { min-height: 44px; }\n.story-editor .story-copy { justify-self: start; }\n.story-editor [aria-disabled=\"true\"] { opacity: .6; cursor: wait; }\n.story-editor .note { margin: 0; }\n.story-editor [data-story-status]:empty { display: none; }\n.story-editor .story-habit { border-top: 1px solid var(--line); padding-block: 4px; }\n.story-editor .story-habit summary { align-content: center; cursor: pointer; }\n.story-editor :is(button,input,select,textarea,a):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }\n@media (max-width: 350px) {\n  .story-editor .story-picks button { padding: 6px; }\n  .story-editor .story-layout { gap: 8px; }\n}\n\n.story-editor .story-writing { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }\n.story-editor .story-writing .btn { margin: 0; min-height: 44px; }\n</style>");
   const storyDayAt = (day, offset) => new Date(Date.parse(day) + offset * 864e5).toISOString().slice(0, 10);
   const storyPlural = new Intl.PluralRules('ru');
   const storyWord = (n, one, few, many) => ({one, few, many})[storyPlural.select(n)] || many;
@@ -5851,14 +5851,59 @@ const OlyaShopping = (() => {
     };
     return [fact.metric, units[fact.topic]].filter(Boolean).join(' ');
   };
+  const storyVoices = [
+    ['calm', 'Мягко'],
+    ['bold', 'Уверенно'],
+    ['short', 'Коротко']
+  ];
+  // Two edited headlines per tone. Metrics and factual context always come from the selected story.
+  const storyHeadlines = {
+    run: ['Немного времени для себя', 'Мой маршрут, мой темп', 'Сегодня я была в движении', 'Мои километры сегодня', 'Моя дистанция', 'В движении'],
+    workout: ['Нашла время для движения', 'Потренировалась в своём темпе', 'Я довела тренировку до конца', 'Сегодня я выбрала движение', 'Тренировка готова', 'Время на тренировку'],
+    steps: ['Понемногу, шаг за шагом', 'Сегодня я больше ходила', 'Моя цель по шагам закрыта', 'Набрала свои шаги', 'Цель закрыта', 'Мои шаги'],
+    lesson: ['Один урок для себя', 'Сегодня было время узнать новое', 'Я продвинулась в программе', 'Сегодня я училась', 'Урок пройден', 'Время учиться'],
+    learning: ['Я возвращаюсь к новому', 'Урок за уроком', 'Вижу, сколько уже пройдено', 'Продолжаю учиться', 'Мои уроки', 'Прогресс в уроках'],
+    course: ['Дошла до конца в своём темпе', 'Закрываю эту главу', 'Я закончила курс', 'Довела начатое до конца', 'Курс пройден', 'Финиш курса'],
+    reflection: ['Спросила себя, как я', 'Поймала минуту тишины', 'Я выделила время для себя', 'Сегодня я себя услышала', 'Пауза для себя', 'Минута тишины'],
+    practice: ['Сегодня была пауза для практики', 'Нашла время на практику', 'Я завершила практику', 'Сделала ещё один шаг', 'Практика готова', 'Моя практика'],
+    visit: ['Сегодня я заглянула к себе', 'Вернулась в свой дневник', 'Сегодня нашла время для себя', 'Я снова здесь', 'Мой дневник', 'Заглянула к себе'],
+    note: ['Оставила себе пару слов', 'Записала то, что заметила', 'Сегодня я вела дневник', 'Сохранила мысль о дне', 'Записала мысль', 'В дневнике'],
+    step: ['Сделала шаг в своём ритме', 'Из малого складывается день', 'Мой шаг сделан', 'Сегодня я сдвинулась с места', 'Шаг готов', 'Мой шаг'],
+    food: ['Заметила, как я ем', 'Выделила минуту на дневник', 'Сегодня я вела дневник питания', 'Сохранила записи о еде', 'Моё питание', 'Запись о еде'],
+    water: ['Отметила воду в дневнике', 'Начала с простого', 'Сегодня я записала, сколько выпила', 'Вода в моём дневнике', 'Вода сегодня', 'Запись о воде'],
+    sugar: ['День за днём, в своём темпе', 'В моём маленьком эксперименте', 'Я продолжаю свой эксперимент', 'Отмечаю серию без добавленного сахара', 'Без добавленного сахара', 'Моя серия без сахара'],
+    journey: ['Иду в своём темпе', 'Ещё один день для себя', 'Моя программа продолжается', 'Я продолжаю выбранный путь', 'День программы', 'Мой путь'],
+    evening: ['Вечером оглянулась на день', 'Забираю из дня то, что важно', 'Я вижу, что сделала сегодня', 'Мой день в действиях', 'Итог дня', 'Сегодняшние шаги']
+  };
+  const storyCopy = (fact, style) => {
+    if (!style) return {title: fact.title, label: ''};
+    const variants = storyHeadlines[fact.topic];
+    const tone = storyVoices.findIndex(([id]) => id === style.voice);
+    const edited = variants?.[tone * 2 + style.variant];
+    const keepTitle = ['morning', 'plan', 'sugar'].includes(fact.topic) || (fact.topic === 'evening' && !fact.metric);
+    if (!edited || keepTitle){
+      const labels = [['В СВОЁМ РИТМЕ', 'ИДЕЯ ДЛЯ СЕБЯ'], ['МОЁ РЕШЕНИЕ', 'СЕГОДНЯ ДЛЯ СЕБЯ'], ['МОЙ ПЛАН', 'НА СЕГОДНЯ']];
+      if (fact.topic === 'sugar') return {title: fact.title, label: edited ? edited.toUpperCase() : ''};
+      return {title: fact.title, label: labels[tone]?.[style.variant] || ''};
+    }
+    return {title: edited, label: ''};
+  };
+  const storyRequestedVoice = request => {
+    const value = request.toLowerCase().replaceAll('ё', 'е');
+    if (/лаконич|короч|кратк|корот|минимал|без пафос/.test(value)) return 'short';
+    if (/мягк|нежн|спокой|тепл|деликат|уют/.test(value)) return 'calm';
+    if (/смел|уверен|энерг|бодр|ярк|мотивир|спорт/.test(value)) return 'bold';
+    return '';
+  };
   const storyDraw = (canvas, fact, draft, art) => {
     const ctx = canvas.getContext('2d');
     const shadow = '33,20,20', accent = '#f5d6bd';
     const studio = draft.format === 'poster';
     const photo = !studio && draft.photo ? draft.photo : art;
-    const label = fact.topic === 'morning' ? 'ПЛАН НА УТРО' : fact.topic === 'plan' ? 'ПЛАН НА СЕГОДНЯ' : fact.label.toUpperCase();
+    const copy = storyCopy(fact, draft.headline);
+    const label = copy.label || (fact.topic === 'morning' ? 'ПЛАН НА УТРО' : fact.topic === 'plan' ? 'ПЛАН НА СЕГОДНЯ' : fact.label.toUpperCase());
     const details = ['food', 'journey'].includes(fact.topic) && fact.metric ? '' : fact.desc;
-    const title = fact.title;
+    const title = copy.title;
     const white = '#fff8ef';
 
     ctx.fillStyle = `rgb(${shadow})`;
@@ -5894,8 +5939,8 @@ const OlyaShopping = (() => {
     const detailY = titleY + (titleRows.length - 1) * titleLine + 64;
     ctx.font = '400 35px system-ui';
     ctx.fillStyle = accent;
-    const copy = storyLines(ctx, details, 900, 2);
-    copy.forEach((value, i) => ctx.fillText(value, x, detailY + i * 44));
+    const detailLines = storyLines(ctx, details, 900, 2);
+    detailLines.forEach((value, i) => ctx.fillText(value, x, detailY + i * 44));
     storySignature(ctx, PF_NAV.stories.mark || PF_NAME, '#d7c8be', 1705, x);
     ctx.textAlign = 'left';
   };
@@ -5942,6 +5987,14 @@ const OlyaShopping = (() => {
       <label>Добавить своё фото<span class="story-file"><span aria-hidden="true">Выбрать фото</span><input data-story-photo type="file" accept="image/jpeg,image/png,image/webp"></span></label>
       <div data-story-photo-controls hidden><button type="button" class="lnk" data-story-remove>Убрать фото</button></div>
       </div></div>
+      <div class="story-writing">
+        <label>Тон надписи<select data-story-voice>${storyVoices.map(([id, title]) => `<option value="${id}">${title}</option>`).join('')}</select></label>
+        <button type="button" class="btn" data-story-rewrite>Другая надпись</button>
+      </div>
+      <details class="story-habit"><summary>Подобрать надпись по пожеланию</summary>
+        <label>Как должна звучать надпись?<input data-story-headline-request maxlength="80" placeholder="Например, сделай короче"></label>
+        <button type="button" class="lnk story-copy" data-story-use-request>Подобрать надпись</button>
+      </details>
       <div class="story-actions"><a class="btn gold" data-story-download download="olya-story.png" aria-disabled="true">Скачать PNG</a><button type="button" class="btn" data-story-share hidden>Поделиться</button></div>
       <label>Подпись к публикации<textarea data-story-caption maxlength="420" rows="3" aria-describedby="story-caption-tip"></textarea></label>
       <p class="note" id="story-caption-tip">Поправь текст или надиктуй фразу через микрофон клавиатуры.</p>
@@ -5965,6 +6018,7 @@ const OlyaShopping = (() => {
     const status = root.querySelector('[data-story-status]'), photoControls = root.querySelector('[data-story-photo-controls]');
     let file, renderId = 0, photoId = 0, downloadUrl = '';
     const captions = carry?.captions || new Map();
+    const headlines = carry?.headlines || new Map();
     const pending = new WeakSet();
     const fact = () => cards[draft.index];
     const captionKey = () => fact().topic + ':' + fact().title;
@@ -5976,7 +6030,10 @@ const OlyaShopping = (() => {
     };
     const refresh = () => {
       root.querySelectorAll('[data-story-pick]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === draft.index)));
-      canvas.setAttribute('aria-label', [example ? 'Пример' : '', fact().title, storyMetric(fact()), fact().desc].filter(Boolean).join('. '));
+      draft.headline = headlines.get(captionKey());
+      const wording = storyCopy(fact(), draft.headline);
+      root.querySelector('[data-story-voice]').value = draft.headline?.voice || 'calm';
+      canvas.setAttribute('aria-label', [example ? 'Пример' : '', wording.title, storyMetric(fact()), fact().desc, wording.label].filter(Boolean).join('. '));
       refreshLink();
       const studio = draft.format === 'poster';
       const needsBackdrop = studio || !draft.photo;
@@ -6018,11 +6075,19 @@ const OlyaShopping = (() => {
     root.addEventListener('input', e => {
       if (e.target === caption) refreshLink();
     });
+    const setHeadline = (voice, next = false) => {
+      const current = headlines.get(captionKey());
+      const variant = next && current?.voice === voice ? (current.variant + 1) % 2 : 0;
+      headlines.set(captionKey(), {voice, variant});
+      refresh();
+      status.textContent = 'Надпись на фото обновлена.';
+    };
     root.addEventListener('change', e => {
       const t = e.target;
+      if (t.matches('[data-story-voice]')) return setHeadline(t.value);
       if (t.matches('[data-story-theme]')){
         captions.set(captionKey(), caption.value);
-        storyOpen('home', example, {draft, captions, theme: t.value}, mode);
+        storyOpen('home', example, {draft, captions, headlines, theme: t.value}, mode);
         sheetNode.querySelector('[data-story-theme]')?.focus({preventScroll: true});
         return;
       }
@@ -6059,6 +6124,14 @@ const OlyaShopping = (() => {
         refreshLink();
         return;
       }
+      if (b.matches('[data-story-rewrite]')) return setHeadline(root.querySelector('[data-story-voice]').value, true);
+      if (b.matches('[data-story-use-request]')){
+        const value = root.querySelector('[data-story-headline-request]').value.trim();
+        const voice = storyRequestedVoice(value);
+        if (voice) setHeadline(voice, true);
+        else status.textContent = 'Попробуй «мягче», «увереннее» или «короче».';
+        return;
+      }
       if (b.matches('[data-story-append]')){
         const request = root.querySelector('[data-story-caption-request]');
         const phrase = request.value.trim();
@@ -6074,7 +6147,7 @@ const OlyaShopping = (() => {
       }
       if (b.matches('[data-story-more]')){
         captions.set(captionKey(), caption.value);
-        storyOpen('home', example, {draft, captions, theme: theme?.[0], page: (page + 1) % pages}, mode);
+        storyOpen('home', example, {draft, captions, headlines, theme: theme?.[0], page: (page + 1) % pages}, mode);
         sheetNode.querySelector('[data-story-more]')?.focus({preventScroll: true});
         return;
       }
@@ -6082,7 +6155,7 @@ const OlyaShopping = (() => {
         const marked = LS.get('story-reflection-day') === dayKey();
         LS.set('story-reflection-day', marked ? null : dayKey());
         captions.set(captionKey(), caption.value);
-        storyOpen(marked ? 'home' : 'reflection', false, {draft, captions}, mode);
+        storyOpen(marked ? 'home' : 'reflection', false, {draft, captions, headlines}, mode);
         const editor = sheetNode.querySelector('.story-editor');
         editor.querySelector('[data-story-status]').textContent = marked ? 'Отметка о паузе снята.' : 'Пауза отмечена. Сторис готова.';
         editor.querySelector('[data-story-reflection]')?.focus({preventScroll: true});
@@ -6090,7 +6163,7 @@ const OlyaShopping = (() => {
       }
       if (b.matches('[data-story-mode]') && b.dataset.storyMode !== mode){
         captions.set(captionKey(), caption.value);
-        return storyOpen('home', example, {draft, captions}, b.dataset.storyMode);
+        return storyOpen('home', example, {draft, captions, headlines}, b.dataset.storyMode);
       }
       if (b.matches('[data-story-pick]')){
         captions.set(captionKey(), caption.value); draft.index = +b.dataset.storyPick;
@@ -6104,7 +6177,7 @@ const OlyaShopping = (() => {
         if (previous) delete marks[day]; else marks[day] = true;
         LS.set('story-sugar', marks);
         captions.set(captionKey(), caption.value);
-        storyOpen(previous ? origin : 'sugar', false, {draft, captions}, mode);
+        storyOpen(previous ? origin : 'sugar', false, {draft, captions, headlines}, mode);
         sheetNode.querySelector('[data-story-check]').closest('details').open = true;
         sheetNode.querySelector('[data-story-status]').textContent = previous ? 'Отметка снята.' : 'День отмечен.';
         return;
